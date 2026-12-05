@@ -107,9 +107,15 @@ function renderProduct(product) {
 
   const article = createEl('article', 'product-page');
 
-  const image = createEl('img', 'product-page__image');
-  image.src = product.image;
-  image.alt = product.title;
+  const picture = createResponsiveProductPicture(
+    product,
+    'product-page__image',
+    {
+      mobile: 'calc(100vw - 32px)',
+      default: '(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) 45vw, 550px'
+    },
+    'eager'
+  );
 
   const info = createEl('div', 'product-page__info');
   info.append(
@@ -138,7 +144,7 @@ function renderProduct(product) {
   });
   specsBlock.append(dl);
 
-  article.append(image, info, specsBlock);
+  article.append(picture, info, specsBlock);
   root.append(article);
 }
 

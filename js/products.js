@@ -9,6 +9,7 @@ const PRODUCTS = [
     title: 'Игровая мышка',
     price: 1000,
     image: 'image/mouse.jpg',
+    imageSrcset: 'image/responsive/mouse-320.jpg 320w, image/responsive/mouse-640.jpg 640w, image/responsive/mouse-960.jpg 960w, image/mouse.jpg 1000w',
     category: 'accessories',
     popular: true,
     short: 'Отлично подходит для игроков!',
@@ -32,6 +33,7 @@ const PRODUCTS = [
     title: 'Видеокарта RTX 5090',
     price: 100500,
     image: 'image/RTX5090.jpg',
+    imageSrcset: 'image/responsive/RTX5090-320.jpg 320w, image/responsive/RTX5090-640.jpg 640w, image/responsive/RTX5090-960.jpg 960w, image/RTX5090.jpg 1024w',
     category: 'components',
     popular: true,
     isNew: true,
@@ -56,6 +58,7 @@ const PRODUCTS = [
     title: 'Wi-Fi адаптер',
     price: 2000,
     image: 'image/WifiAdapter.jpg',
+    imageSrcset: 'image/responsive/WifiAdapter-320.jpg 320w, image/WifiAdapter.jpg 447w',
     category: 'network',
     short: 'Для хорошей передачи wifi.',
     description:
@@ -74,6 +77,7 @@ const PRODUCTS = [
     title: 'Flipper Zero',
     price: 15000,
     image: 'image/flipper.jpg',
+    imageSrcset: 'image/responsive/flipper-320.jpg 320w, image/responsive/flipper-640.jpg 640w, image/responsive/flipper-960.jpg 960w, image/flipper.jpg 1024w',
     category: 'devices',
     popular: true,
     isNew: true,
@@ -100,6 +104,7 @@ const PRODUCTS = [
     title: 'Wi-Fi роутер',
     price: 6500,
     image: 'image/router.jpg',
+    imageSrcset: 'image/responsive/router-320.jpg 320w, image/responsive/router-640.jpg 640w, image/responsive/router-960.jpg 960w, image/router.jpg 1724w',
     category: 'network',
     popular: true,
     short: 'Двухдиапазонный роутер Wi-Fi 6 для стабильного интернета дома и в офисе.',
@@ -123,6 +128,7 @@ const PRODUCTS = [
     title: 'Ноутбук',
     price: 75000,
     image: 'image/laptop.jpg',
+    imageSrcset: 'image/responsive/laptop-320.jpg 320w, image/laptop.jpg 474w',
     category: 'devices',
     short: 'Производительный ноутбук для учёбы, работы и игр.',
     description:
@@ -146,6 +152,7 @@ const PRODUCTS = [
     title: 'iPhone 15',
     price: 120000,
     image: 'image/iphone.jpg',
+    imageSrcset: 'image/responsive/iphone-320.jpg 320w, image/iphone.jpg 517w',
     category: 'devices',
     isNew: true,
     short: 'Флагманский смартфон Apple с улучшенной камерой и производительностью.',
@@ -170,6 +177,7 @@ const PRODUCTS = [
     title: 'Ethernet-кабель',
     price: 1000,
     image: 'image/Ethernet.jpg',
+    imageSrcset: 'image/responsive/Ethernet-320.jpg 320w, image/responsive/Ethernet-640.jpg 640w, image/responsive/Ethernet-960.jpg 960w, image/Ethernet.jpg 1000w',
     category: 'network',
     short: 'Качественный Ethernet-кабель для подключения устройств к сети.',
     description:
@@ -187,6 +195,7 @@ const PRODUCTS = [
     title: 'Флеш-накопитель',
     price: 1500,
     image: 'image/flash_drive.jpg',
+    imageSrcset: 'image/responsive/flash_drive-320.jpg 320w, image/flash_drive.jpg 600w',
     category: 'storage',
     short: '64 ГБ флеш-накопитель для хранения данных.',
     description:
@@ -199,6 +208,29 @@ const PRODUCTS = [
     }
   }
 ];
+
+function createResponsiveProductPicture(product, imageClass, sizes, loading) {
+  const picture = document.createElement('picture');
+  picture.className = 'responsive-picture';
+
+  const mobileSource = document.createElement('source');
+  mobileSource.media = '(max-width: 760px)';
+  mobileSource.type = 'image/jpeg';
+  mobileSource.srcset = product.imageSrcset;
+  mobileSource.sizes = sizes.mobile;
+
+  const image = document.createElement('img');
+  image.className = imageClass;
+  image.src = product.image;
+  image.srcset = product.imageSrcset;
+  image.sizes = sizes.default;
+  image.alt = product.title;
+  image.loading = loading || 'lazy';
+  image.decoding = 'async';
+
+  picture.append(mobileSource, image);
+  return picture;
+}
 
 /* ===============================
    Примеры отзывов по id товара.

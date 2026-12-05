@@ -17,10 +17,15 @@
 
   function createCard(product) {
     const card = createElement('article', 'product-card');
-    const image = createElement('img', 'product-card__image');
-    image.src = product.image;
-    image.alt = product.title;
-    image.loading = 'lazy';
+    const picture = createResponsiveProductPicture(
+      product,
+      'product-card__image',
+      {
+        mobile: '(max-width: 480px) calc(100vw - 56px), calc(50vw - 48px)',
+        default: '(max-width: 480px) calc(100vw - 56px), (max-width: 760px) calc(50vw - 48px), (max-width: 1100px) 30vw, 250px'
+      },
+      'lazy'
+    );
 
     const title = createElement('h3', 'product-card__title', product.title);
     const description = createElement('p', 'product-card__description', product.short);
@@ -38,7 +43,7 @@
     orderButton.dataset.product = product.title;
 
     if (product.popular) card.classList.add('product-card--featured');
-    card.append(image, title, description, link, price, addButton, orderButton);
+    card.append(picture, title, description, link, price, addButton, orderButton);
     return card;
   }
 

@@ -16,6 +16,11 @@
 
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
+  window.addEventListener('storage', function (event) {
+    if (event.key !== themeKey && event.key !== null) return;
+    applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
+  });
+
   if (themeButton) {
     themeButton.addEventListener('click', function () {
       const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
