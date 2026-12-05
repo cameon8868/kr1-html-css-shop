@@ -12,12 +12,11 @@
 - `catalog.html` — каталог товаров;
 - `product.html` — карточка товара;
 - `contacts.html` — контактная информация;
+- `src/main.jsx` и `src/App.jsx` — React-приложение и компоненты страниц;
+- `package.json` и `vite.config.js` — зависимости и сборка React-приложения;
 - `css/style.css` — файл стилей;
-- `js/main.js` — каталог, фильтры и формы;
-- `js/products.js` — данные товаров и отзывы;
-- `js/product.js` — логика страницы товара;
-- `js/shop.js` — корзина и переключение темы;
-- `js/consultant.js` — автоматический консультант;
+- `js/products.js` — данные товаров и функции цены, скидок, каталога и корзины;
+- `tests/products.test.js` — тесты функций магазина;
 - `image/` — изображения товаров и логотип;
 - `lighthouse-reports/` — HTML-отчёты Lighthouse по доступности для всех страниц;
 - `.github/workflows/pages.yml` — автоматическая публикация на GitHub Pages;
@@ -29,13 +28,15 @@
 - HTML;
 - CSS;
 - JavaScript;
+- React;
+- Vite;
 - GitHub Actions для публикации;
 - Git;
 - GitHub.
 
 ## Текущий статус
 
-Реализован адаптивный многостраничный интернет-магазин с каталогом, карточками товаров и оформлением заявок. Серверной части и подключения к реальному оператору нет.
+Реализован адаптивный многостраничный интернет-магазин на React и Vite с каталогом, карточками товаров и оформлением заявок. Серверной части и подключения к реальному оператору нет.
 
 ## Адаптивная вёрстка и изображения
 
@@ -45,36 +46,31 @@
 
 ### Результаты проверки адаптивности
 
-Все четыре страницы проверены в браузере на ширинах 320, 360, 390, 599, 600, 760, 761, 959, 960, 1024 и 1440 пикселей. Горизонтального переполнения не обнаружено.
+До перехода на React все четыре страницы проверялись на ширинах 320, 360, 390, 599, 600, 760, 761, 959, 960, 1024 и 1440 пикселей. После перехода React-сборка проверена в браузере на всех четырёх маршрутах; каталог, карточка товара, responsive images и узкая мобильная раскладка проверены повторно. В просмотренной мобильной раскладке горизонтального переполнения не обнаружено.
 
-Responsive images проверены по `currentSrc` на нескольких ширинах: изображения загружаются, браузер выбирает варианты из `srcset`. Формы фильтров каталога, отзыва и заявки проверены на ширинах 320, 390, 600, 760 и 960 пикселей: поля и кнопки не выходят за границы формы. Диалог заявки на узком экране прокручивается по вертикали.
-
-Характеристики товара представлены семантическим списком определений `<dl class="specs-table">`, а не HTML-элементом `<table>`; на проверенных ширинах блок не переполняет экран. На странице контактов формы и характеристик товара нет.
+Формы фильтров каталога, заявки и отзыва остаются адаптивными. Характеристики товара представлены семантическим списком определений `<dl class="specs-table">`, а не HTML-элементом `<table>`. На странице контактов формы и характеристик товара нет.
 
 Для повторной ручной проверки откройте DevTools, включите эмуляцию устройства и проверьте ширины 320, 390, 600, 760, 960 и 1440 пикселей. В панели Elements проверьте разметку `<picture>`, атрибуты `srcset`/`sizes` и выбранный `currentSrc`; в Network убедитесь, что на узком экране загружается уменьшенный вариант.
 
 ## Проверка доступности (Lighthouse)
 
-Для всех четырёх страниц выполнен Lighthouse-аудит категории Accessibility в мобильном режиме. Результат автоматических проверок — 100/100 для каждой страницы. Полные HTML-отчёты можно открыть в браузере:
+Сохранённые Lighthouse-отчёты относятся к предыдущей HTML-версии сайта и не являются аудитом текущей React-сборки. Чтобы проверить актуальную версию, сначала соберите приложение и запустите preview-сервер:
 
-- `lighthouse-reports/lighthouse-accessibility-home.html` — главная страница;
-- `lighthouse-reports/lighthouse-accessibility-catalog.html` — каталог;
-- `lighthouse-reports/lighthouse-accessibility-product.html` — карточка товара;
-- `lighthouse-reports/lighthouse-accessibility-contacts.html` — контакты.
-
-Чтобы повторить аудит, откройте два терминала из корня проекта. В первом запустите временный сервер:
+В первом терминале:
 
 ```powershell
-npm exec --yes --package=serve -- serve . --listen 8000
+npm run build
+npm run preview -- --host 127.0.0.1
 ```
 
-Во втором выполните Lighthouse для нужных страниц:
+Во втором терминале создайте папку для отчётов и запустите Lighthouse для нужных страниц:
 
 ```powershell
-npm exec --yes --package=lighthouse -- lighthouse "http://localhost:8000/index.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-home.html
-npm exec --yes --package=lighthouse -- lighthouse "http://localhost:8000/catalog.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-catalog.html
-npm exec --yes --package=lighthouse -- lighthouse "http://localhost:8000/product.html?id=mouse" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-product.html
-npm exec --yes --package=lighthouse -- lighthouse "http://localhost:8000/contacts.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-contacts.html
+New-Item -ItemType Directory -Force lighthouse-reports
+npm exec --yes --package=lighthouse -- lighthouse "http://localhost:4173/index.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-home.html
+npm exec --yes --package=lighthouse -- lighthouse "http://localhost:4173/catalog.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-catalog.html
+npm exec --yes --package=lighthouse -- lighthouse "http://localhost:4173/product.html?id=mouse" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-product.html
+npm exec --yes --package=lighthouse -- lighthouse "http://localhost:4173/contacts.html" --only-categories=accessibility --output=html --output-path=lighthouse-reports/lighthouse-accessibility-contacts.html
 ```
 
 Lighthouse не автоматизирует все проверки доступности. Порядок клавиатурной навигации, видимость фокуса и работу со скринридером следует дополнительно проверить вручную.
@@ -120,11 +116,41 @@ Lighthouse не автоматизирует все проверки досту�
 - формирование краткого описания карточки: пробелы нормализуются, длинный текст сокращается до 120 символов без обрыва слова;
 - фильтрация и сортировка каталога по итоговой цене;
 - расчёт суммы корзины по ценам со скидкой и исключение недоступных товаров из сохранённой корзины;
-- проверка формы заявки средствами HTML Constraint Validation API (`checkValidity`), с указанием некорректных полей;
+- проверка формы заявки с сообщениями об ошибках и подсветкой некорректных полей;
 - применение арифметических, операторов сравнения и логических операторов в расчётах и проверках.
 - вывод результатов форматирования цены, скидки, наличия и краткого описания в консоль браузера в виде таблицы `console.table`.
 
 Проверены расчёт скидки и суммы корзины, отметка недоступного товара, сокращение описания, проверка формы и вывод таблицы в консоль. Синтаксис изменённых JavaScript-файлов проверен командой `node --check`.
+
+## REACT
+
+Четыре страницы магазина переведены на React, сохранив отдельные адреса `index.html`, `catalog.html`, `product.html` и `contacts.html`. React-компоненты отвечают за карточки и детали товаров, фильтры, корзину, формы, тему оформления и консультанта. Существующая адаптивная таблица стилей и responsive images сохранены. Сборка Vite копирует CSS и изображения в `dist`; GitHub Actions собирает проект перед публикацией на GitHub Pages.
+
+### Контрольная работа 4
+
+В React-приложении реализованы четыре функции:
+
+- `formatPrice` — форматирование цены в рублях;
+- `getProductFinalPrice` — расчёт цены с учётом скидки;
+- `isProductAvailable` — определение наличия товара;
+- `createShortDescription` — создание краткого описания без обрыва слова.
+
+Функции используются в карточках каталога, карточке товара и корзине.
+
+### Контрольная работа 5
+
+В React-приложении реализованы восемь функций:
+
+- `searchProducts` — поиск по названию и описанию;
+- `filterProducts` — отбор по категории, цене, популярности и новизне;
+- `sortProducts` — сортировка по цене и названию;
+- `findProductById` — поиск товара по идентификатору;
+- `countCartItems` — подсчёт количества единиц в корзине;
+- `calculateCartTotal` — расчёт суммы корзины с учётом скидок и наличия;
+- `addProductToCart` — добавление товара без изменения исходного состояния;
+- `validateOrderForm` — проверка полей заявки и согласия на обработку данных.
+
+Функции данных и вычислений находятся в `js/products.js`, а их React-интеграция — в `src/App.jsx`. Результаты форматирования цены, скидки, наличия и краткого описания по-прежнему выводятся в консоль браузера. Проверки запускаются командой `npm test`; сборка — `npm run build`.
 
 ## История выполнения
 
@@ -191,7 +217,22 @@ GitHub Pages: https://cameon8868.github.io/kr1-html-css-shop/
 
 ## Публикация на GitHub Pages
 
-Сайт публикуется автоматически при каждом push в ветку `main` через GitHub Actions.
+Сайт собирается и публикуется автоматически при каждом push в ветку `main` через GitHub Actions.
+
+Для локальной разработки и проверки:
+
+```powershell
+npm install
+npm run dev
+```
+
+Для запуска тестов и production-сборки:
+
+```powershell
+npm test
+npm run build
+npm run preview
+```
 
 Чтобы включить публикацию:
 

@@ -243,61 +243,128 @@ function getProductFinalPrice(product) {
 }
 
 function formatPrice(price) {
-  return Number(price).toLocaleString('ru-RU') + ' руб.';
+  if (!Number.isFinite(price) || price < 0) {
+    throw new RangeError('Цена должна быть неотрицательным числом.');
+  }
+  return new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 0
+  }).format(price);
 }
 
 function isProductAvailable(product) {
   return product.inStock === true;
 }
 
-function createShortDescription(product) {
+function createShortDescription(product, maxLength) {
   const text = product.short || product.description;
-  if (typeof text !== 'string') {
-    throw new TypeError('У товара должно быть строковое описание.');
+  const limit = maxLength === undefined ? 120 : maxLength;
+  if (typeof text !== 'string' || !Number.isInteger(limit) || limit < 1) {
+    throw new TypeError('Нужно указать описание и положительную целую длину.');
   }
 
   const normalized = text.trim().replace(/\s+/g, ' ');
-  const maxLength = 120;
-  if (normalized.length <= maxLength) return normalized;
+  if (normalized.length <= limit) return normalized;
 
-  const excerpt = normalized.slice(0, maxLength - 1);
+  const excerpt = normalized.slice(0, limit - 1);
   const lastSpace = excerpt.lastIndexOf(' ');
   return (lastSpace > 0 ? excerpt.slice(0, lastSpace) : excerpt).trimEnd() + '…';
 }
 
-console.log('Результаты функций для товаров:');
-console.table(PRODUCTS.map(function (product) {
-  return {
-    'Товар': product.title,
-    'Цена': formatPrice(product.price),
-    'Скидка, %': getProductDiscountPercent(product),
-    'Цена со скидкой': formatPrice(getProductFinalPrice(product)),
-    'В наличии': isProductAvailable(product),
-    'Краткое описание': createShortDescription(product)
-  };
-}));
+function searchProducts(products, query) {
+  const normalizedQuery = query.trim().toLocaleLowerCase('ru-RU');
+  if (!normalizedQuery) return products;
 
-function createResponsiveProductPicture(product, imageClass, sizes, loading) {
-  const picture = document.createElement('picture');
-  picture.className = 'responsive-picture';
+  return products.filter(function (product) {
+    return [product.title, product.short, product.description]
+      .filter(Boolean)
+      .join(' ')
+      .toLocaleLowerCase('ru-RU')
+      .includes(normalizedQuery);
+  });
+}
 
-  const mobileSource = document.createElement('source');
-  mobileSource.media = '(max-width: 760px)';
-  mobileSource.type = 'image/jpeg';
-  mobileSource.srcset = product.imageSrcset;
-  mobileSource.sizes = sizes.mobile;
+function filterProducts(products, filters) {
+  return products.filter(function (product) {
+    const price = getProductFinalPrice(product);
+    return (!filters.category || product.category === filters.category) &&
+      (filters.minPrice === null || filters.minPrice === undefined || price >= filters.minPrice) &&
+      (filters.maxPrice === null || filters.maxPrice === undefined || price <= filters.maxPrice) &&
+      (!filters.popularOnly || product.popular) &&
+      (!filters.newOnly || product.isNew);
+  });
+}
 
-  const image = document.createElement('img');
-  image.className = imageClass;
-  image.src = product.image;
-  image.srcset = product.imageSrcset;
-  image.sizes = sizes.default;
-  image.alt = product.title;
-  image.loading = loading || 'lazy';
-  image.decoding = 'async';
+function sortProducts(products, sortBy) {
+  return products.slice().sort(function (a, b) {
+    if (sortBy === 'price-asc') return getProductFinalPrice(a) - getProductFinalPrice(b);
+    if (sortBy === 'price-desc') return getProductFinalPrice(b) - getProductFinalPrice(a);
+    if (sortBy === 'title') return a.title.localeCompare(b.title, 'ru');
+    return 0;
+  });
+}
 
-  picture.append(mobileSource, image);
-  return picture;
+function findProductById(products, id) {
+  return products.find(function (product) { return product.id === id; });
+}
+
+function countCartItems(cart) {
+  return cart.reduce(function (total, item) { return total + item.quantity; }, 0);
+}
+
+function calculateCartTotal(cart, products) {
+  return cart.reduce(function (total, item) {
+    const product = findProductById(products, item.id);
+    if (!product || !isProductAvailable(product)) return total;
+    return total + getProductFinalPrice(product) * item.quantity;
+  }, 0);
+}
+
+function addProductToCart(cart, product) {
+  if (!isProductAvailable(product)) return cart;
+
+  const existingItem = cart.find(function (item) { return item.id === product.id; });
+  if (existingItem) {
+    return cart.map(function (item) {
+      return item.id === product.id
+        ? Object.assign({}, item, { quantity: item.quantity + 1 })
+        : item;
+    });
+  }
+  return cart.concat({ id: product.id, quantity: 1 });
+}
+
+function validateOrderForm(form) {
+  const errors = {};
+  const name = String(form.name || '').trim();
+  const email = String(form.email || '').trim();
+  const phone = String(form.phone || '').trim();
+
+  if (name.length < 2) errors.name = 'Укажите имя (не менее 2 символов).';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Укажите корректный e-mail.';
+  }
+  if (!/^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/.test(phone)) {
+    errors.phone = 'Используйте формат +7 (900) 000-00-00.';
+  }
+  if (!form.topic) errors.topic = 'Выберите тему заявки.';
+  if (!form.agreement) errors.agreement = 'Необходимо согласие на обработку данных.';
+  return errors;
+}
+
+if (typeof window !== 'undefined') {
+  console.log('Результаты функций для товаров:');
+  console.table(PRODUCTS.map(function (product) {
+    return {
+      'Товар': product.title,
+      'Цена': formatPrice(product.price),
+      'Скидка, %': getProductDiscountPercent(product),
+      'Цена со скидкой': formatPrice(getProductFinalPrice(product)),
+      'В наличии': isProductAvailable(product),
+      'Краткое описание': createShortDescription(product)
+    };
+  }));
 }
 
 /* ===============================
@@ -324,4 +391,22 @@ const REVIEWS = {
   ],
   'flash-drive-64gb': [
   ]
+};
+
+export {
+  PRODUCTS,
+  REVIEWS,
+  getProductDiscountPercent,
+  getProductFinalPrice,
+  formatPrice,
+  isProductAvailable,
+  createShortDescription,
+  searchProducts,
+  filterProducts,
+  sortProducts,
+  findProductById,
+  countCartItems,
+  calculateCartTotal,
+  addProductToCart,
+  validateOrderForm
 };

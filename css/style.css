@@ -1055,6 +1055,17 @@ section h2 {
   gap: var(--space-md);
 }
 
+.form-error {
+  display: block;
+  color: var(--color-danger);
+}
+
+.catalog-empty {
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
 /* ===============================
    Страница товара
    =============================== */
