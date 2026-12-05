@@ -215,34 +215,6 @@ Lighthouse не автоматизирует все проверки досту�
 
 GitHub Pages: https://cameon8868.github.io/kr1-html-css-shop/
 
-## Публикация на GitHub Pages
-
-Сайт собирается и публикуется автоматически при каждом push в ветку `main` через GitHub Actions.
-
-Для локальной разработки и проверки:
-
-```powershell
-npm install
-npm run dev
-```
-
-Для запуска тестов и production-сборки:
-
-```powershell
-npm test
-npm run build
-npm run preview
-```
-
-Чтобы включить публикацию:
-
-1. Откройте настройки репозитория на GitHub.
-2. Перейдите в **Settings → Pages**.
-3. В поле **Build and deployment → Source** выберите **GitHub Actions**.
-4. Отправьте изменения в ветку `main` и проверьте выполнение workflow **Deploy static site to GitHub Pages** во вкладке **Actions**.
-
-Все пути к страницам, стилям, скриптам и изображениям заданы относительно корня сайта, поэтому работают и на адресе проекта с подкаталогом `/kr1-html-css-shop/`.
-
 ## Автор
 
 ФИО: Тагиров Магомедхабиб Шакирович
