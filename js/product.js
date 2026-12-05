@@ -24,10 +24,6 @@ function createEl(tag, className, text) {
   return el;
 }
 
-function formatPrice(value) {
-  return Number(value).toLocaleString('ru-RU') + ' руб.';
-}
-
 /* ===============================
    1. Модальное окно заказа
    Стоит в начале файла, чтобы работало,
@@ -35,6 +31,7 @@ function formatPrice(value) {
    =============================== */
 
 function openOrderDialog(product) {
+  if (!isProductAvailable(product)) return;
   selectedProductInput.value = product.title;
   orderTitle.textContent = `Заявка: ${product.title}`;
   topicSelect.value = 'product';
@@ -118,19 +115,31 @@ function renderProduct(product) {
   );
 
   const info = createEl('div', 'product-page__info');
+  const discountPercent = getProductDiscountPercent(product);
+  const priceText = discountPercent > 0
+    ? `Цена со скидкой: ${formatPrice(getProductFinalPrice(product))} (вместо ${formatPrice(product.price)}; скидка ${discountPercent}%)`
+    : `Цена: ${formatPrice(getProductFinalPrice(product))}`;
+  const available = isProductAvailable(product);
   info.append(
     createEl('h1', 'product-page__title', product.title),
-    createEl('p', 'product-page__price', `Цена: ${formatPrice(product.price)}`),
+    createEl('p', 'product-page__price', priceText),
     createEl('p', 'product-page__description', product.description)
   );
 
+  if (!available) {
+    info.append(createEl('p', 'product-page__availability', 'Нет в наличии'));
+  }
+
   const orderButton = createEl('button', 'button product-page__order', 'Заказать');
   orderButton.type = 'button';
+  orderButton.disabled = !available;
   orderButton.addEventListener('click', () => openOrderDialog(product));
 
   const cartButton = createEl('button', 'button button--primary product-page__cart', 'В корзину');
   cartButton.type = 'button';
   cartButton.dataset.cartAdd = product.id;
+  cartButton.disabled = !available;
+  if (!available) cartButton.textContent = 'Нет в наличии';
   info.append(orderButton, cartButton);
 
   const specsBlock = createEl('section', 'product-page__specs');
@@ -157,7 +166,12 @@ function renderRelated(currentId) {
 
   others.forEach((p) => {
     const li = createEl('li');
-    const link = createEl('a', null, `${p.title} — ${formatPrice(p.price)}`);
+    const availability = isProductAvailable(p) ? '' : ' — нет в наличии';
+    const link = createEl(
+      'a',
+      null,
+      `${p.title} — ${formatPrice(getProductFinalPrice(p))}${availability}`
+    );
     link.href = `product.html?id=${encodeURIComponent(p.id)}`;
     li.append(link);
     relatedList.append(li);

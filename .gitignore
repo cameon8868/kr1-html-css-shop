@@ -8,6 +8,9 @@ Thumbs.db
 # Логи
 *.log
 
+# Отчёты Lighthouse
+lighthouse-reports/
+
 # Временные файлы
 *.tmp
 *.temp

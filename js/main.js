@@ -11,10 +11,6 @@
     return element;
   }
 
-  function formatPrice(price) {
-    return Number(price).toLocaleString('ru-RU') + ' руб.';
-  }
-
   function createCard(product) {
     const card = createElement('article', 'product-card');
     const picture = createResponsiveProductPicture(
@@ -28,11 +24,24 @@
     );
 
     const title = createElement('h3', 'product-card__title', product.title);
-    const description = createElement('p', 'product-card__description', product.short);
+    const description = createElement('p', 'product-card__description', createShortDescription(product));
     const link = createElement('a', 'product-card__link', 'Подробнее');
     link.href = 'product.html?id=' + encodeURIComponent(product.id);
 
-    const price = createElement('p', 'product-card__price', formatPrice(product.price));
+    const discountPercent = getProductDiscountPercent(product);
+    const finalPrice = getProductFinalPrice(product);
+    const price = createElement('p', 'product-card__price');
+    if (discountPercent > 0) {
+      card.classList.add('product-card--discount');
+      price.append(
+        createElement('s', 'product-card__price-old', formatPrice(product.price)),
+        createElement('span', 'product-card__price-current', formatPrice(finalPrice)),
+        createElement('span', 'product-card__discount', discountPercent + '% скидка')
+      );
+    } else {
+      price.textContent = formatPrice(finalPrice);
+    }
+
     const addButton = createElement('button', 'button button--primary product-card__button', 'В корзину');
     addButton.type = 'button';
     addButton.dataset.cartAdd = product.id;
@@ -42,8 +51,16 @@
     orderButton.dataset.productId = product.id;
     orderButton.dataset.product = product.title;
 
+    const available = isProductAvailable(product);
+    addButton.disabled = !available;
+    orderButton.disabled = !available;
+
     if (product.popular) card.classList.add('product-card--featured');
-    card.append(picture, title, description, link, price, addButton, orderButton);
+    card.append(picture, title, description, link);
+    if (!available) {
+      card.append(createElement('p', 'product-card__availability', 'Нет в наличии'));
+    }
+    card.append(price, addButton, orderButton);
     return card;
   }
 
@@ -74,16 +91,16 @@
           .join(' ').toLocaleLowerCase('ru-RU');
         return (!query || searchableText.includes(query)) &&
           (!category || product.category === category) &&
-          (minPrice === null || product.price >= minPrice) &&
-          (maxPrice === null || product.price <= maxPrice) &&
+          (minPrice === null || getProductFinalPrice(product) >= minPrice) &&
+          (maxPrice === null || getProductFinalPrice(product) <= maxPrice) &&
           (!popularInput || !popularInput.checked || product.popular) &&
           (!newInput || !newInput.checked || product.isNew);
       });
 
       if (sortInput && sortInput.value === 'price-asc') {
-        products.sort(function (a, b) { return a.price - b.price; });
+        products.sort(function (a, b) { return getProductFinalPrice(a) - getProductFinalPrice(b); });
       } else if (sortInput && sortInput.value === 'price-desc') {
-        products.sort(function (a, b) { return b.price - a.price; });
+        products.sort(function (a, b) { return getProductFinalPrice(b) - getProductFinalPrice(a); });
       } else if (sortInput && sortInput.value === 'title') {
         products.sort(function (a, b) { return a.title.localeCompare(b.title, 'ru'); });
       }
@@ -134,7 +151,7 @@
       const button = event.target.closest('[data-product-id]');
       if (!button || !button.classList.contains('product-card__order-button')) return;
       const product = PRODUCTS.find(function (item) { return item.id === button.dataset.productId; });
-      if (!product) return;
+      if (!product || !isProductAvailable(product)) return;
       selectedProductInput.value = product.title;
       orderTitle.textContent = 'Заявка: ' + product.title;
       topicSelect.value = 'product';

@@ -79,7 +79,8 @@
       const saved = JSON.parse(localStorage.getItem(cartKey) || '[]');
       if (!Array.isArray(saved)) throw new TypeError('Ожидался список товаров');
       return saved.filter(function (item) {
-        return item && PRODUCTS.some(function (product) { return product.id === item.id; }) &&
+        const product = item && productFor(item.id);
+        return product && isProductAvailable(product) &&
           Number.isInteger(item.quantity) && item.quantity > 0;
       });
     } catch (error) {
@@ -100,10 +101,6 @@
     return PRODUCTS.find(function (product) { return product.id === id; });
   }
 
-  function formatPrice(price) {
-    return Number(price).toLocaleString('ru-RU') + ' руб.';
-  }
-
   function updateCount() {
     const count = cart.reduce(function (sum, item) { return sum + item.quantity; }, 0);
     document.querySelectorAll('[data-cart-count]').forEach(function (element) {
@@ -118,14 +115,15 @@
     cart.forEach(function (item) {
       const product = productFor(item.id);
       if (!product) return;
-      sum += product.price * item.quantity;
+      const itemTotal = getProductFinalPrice(product) * item.quantity;
+      sum += itemTotal;
 
       const row = document.createElement('li');
       row.className = 'cart-item';
       const name = document.createElement('strong');
       name.textContent = product.title;
       const price = document.createElement('span');
-      price.textContent = formatPrice(product.price * item.quantity);
+      price.textContent = formatPrice(itemTotal);
 
       const controls = document.createElement('div');
       controls.className = 'cart-item__controls';
@@ -166,7 +164,7 @@
     const addButton = event.target.closest('[data-cart-add]');
     if (!addButton) return;
     const product = productFor(addButton.dataset.cartAdd);
-    if (!product) return;
+    if (!product || !isProductAvailable(product)) return;
 
     const existing = cart.find(function (item) { return item.id === product.id; });
     if (existing) existing.quantity += 1;

@@ -8,6 +8,8 @@ const PRODUCTS = [
     id: 'mouse',
     title: 'Игровая мышка',
     price: 1000,
+    discountPercent: 10,
+    inStock: true,
     image: 'image/mouse.jpg',
     imageSrcset: 'image/responsive/mouse-320.jpg 320w, image/responsive/mouse-640.jpg 640w, image/responsive/mouse-960.jpg 960w, image/mouse.jpg 1000w',
     category: 'accessories',
@@ -32,6 +34,8 @@ const PRODUCTS = [
     id: 'rtx5090',
     title: 'Видеокарта RTX 5090',
     price: 100500,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/RTX5090.jpg',
     imageSrcset: 'image/responsive/RTX5090-320.jpg 320w, image/responsive/RTX5090-640.jpg 640w, image/responsive/RTX5090-960.jpg 960w, image/RTX5090.jpg 1024w',
     category: 'components',
@@ -57,6 +61,8 @@ const PRODUCTS = [
     id: 'wifi-adapter',
     title: 'Wi-Fi адаптер',
     price: 2000,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/WifiAdapter.jpg',
     imageSrcset: 'image/responsive/WifiAdapter-320.jpg 320w, image/WifiAdapter.jpg 447w',
     category: 'network',
@@ -76,6 +82,8 @@ const PRODUCTS = [
     id: 'flipper',
     title: 'Flipper Zero',
     price: 15000,
+    discountPercent: 0,
+    inStock: false,
     image: 'image/flipper.jpg',
     imageSrcset: 'image/responsive/flipper-320.jpg 320w, image/responsive/flipper-640.jpg 640w, image/responsive/flipper-960.jpg 960w, image/flipper.jpg 1024w',
     category: 'devices',
@@ -103,6 +111,8 @@ const PRODUCTS = [
     id: 'router',
     title: 'Wi-Fi роутер',
     price: 6500,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/router.jpg',
     imageSrcset: 'image/responsive/router-320.jpg 320w, image/responsive/router-640.jpg 640w, image/responsive/router-960.jpg 960w, image/router.jpg 1724w',
     category: 'network',
@@ -127,6 +137,8 @@ const PRODUCTS = [
     id: 'laptop',
     title: 'Ноутбук',
     price: 75000,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/laptop.jpg',
     imageSrcset: 'image/responsive/laptop-320.jpg 320w, image/laptop.jpg 474w',
     category: 'devices',
@@ -151,6 +163,8 @@ const PRODUCTS = [
     id: 'iphone-15',
     title: 'iPhone 15',
     price: 120000,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/iphone.jpg',
     imageSrcset: 'image/responsive/iphone-320.jpg 320w, image/iphone.jpg 517w',
     category: 'devices',
@@ -176,6 +190,8 @@ const PRODUCTS = [
     id: 'ethernet-cable',
     title: 'Ethernet-кабель',
     price: 1000,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/Ethernet.jpg',
     imageSrcset: 'image/responsive/Ethernet-320.jpg 320w, image/responsive/Ethernet-640.jpg 640w, image/responsive/Ethernet-960.jpg 960w, image/Ethernet.jpg 1000w',
     category: 'network',
@@ -194,6 +210,8 @@ const PRODUCTS = [
     id: 'flash-drive-64gb',
     title: 'Флеш-накопитель',
     price: 1500,
+    discountPercent: 0,
+    inStock: true,
     image: 'image/flash_drive.jpg',
     imageSrcset: 'image/responsive/flash_drive-320.jpg 320w, image/flash_drive.jpg 600w',
     category: 'storage',
@@ -208,6 +226,56 @@ const PRODUCTS = [
     }
   }
 ];
+
+function getProductDiscountPercent(product) {
+  const discountPercent = product.discountPercent;
+  if (!Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100) {
+    throw new RangeError('Скидка должна быть числом от 0 до 100.');
+  }
+  return discountPercent;
+}
+
+function getProductFinalPrice(product) {
+  if (!Number.isFinite(product.price) || product.price < 0) {
+    throw new RangeError('Цена товара должна быть неотрицательным числом.');
+  }
+  return Math.round(product.price * (100 - getProductDiscountPercent(product)) / 100);
+}
+
+function formatPrice(price) {
+  return Number(price).toLocaleString('ru-RU') + ' руб.';
+}
+
+function isProductAvailable(product) {
+  return product.inStock === true;
+}
+
+function createShortDescription(product) {
+  const text = product.short || product.description;
+  if (typeof text !== 'string') {
+    throw new TypeError('У товара должно быть строковое описание.');
+  }
+
+  const normalized = text.trim().replace(/\s+/g, ' ');
+  const maxLength = 120;
+  if (normalized.length <= maxLength) return normalized;
+
+  const excerpt = normalized.slice(0, maxLength - 1);
+  const lastSpace = excerpt.lastIndexOf(' ');
+  return (lastSpace > 0 ? excerpt.slice(0, lastSpace) : excerpt).trimEnd() + '…';
+}
+
+console.log('Результаты функций для товаров:');
+console.table(PRODUCTS.map(function (product) {
+  return {
+    'Товар': product.title,
+    'Цена': formatPrice(product.price),
+    'Скидка, %': getProductDiscountPercent(product),
+    'Цена со скидкой': formatPrice(getProductFinalPrice(product)),
+    'В наличии': isProductAvailable(product),
+    'Краткое описание': createShortDescription(product)
+  };
+}));
 
 function createResponsiveProductPicture(product, imageClass, sizes, loading) {
   const picture = document.createElement('picture');

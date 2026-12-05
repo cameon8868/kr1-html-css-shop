@@ -383,12 +383,41 @@ section {
 
 
 .product-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
   margin: 0;
   font-weight: 700;
 }
 
+.product-card__price-old {
+  color: var(--color-muted);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.product-card__discount {
+  color: var(--color-danger);
+  font-size: 0.875em;
+}
+
+.product-card__availability,
+.product-page__availability {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.product-card__availability {
+  margin: 0;
+}
+
 .product-card--discount .product-card__price {
   color: var(--color-danger);
+}
+
+.product-card--discount .product-card__price-old {
+  color: var(--color-muted);
 }
 
 .product-card__button {
