@@ -691,9 +691,9 @@ function ContactsPage() {
         <h1>Контакты</h1>
         <p>Здесь размещается контактная информация учебного интернет-магазина.</p>
         <ul>
-          <li>Телефон: +7 (900) 000-00-00</li>
-          <li>E-mail: <a href="mailto:info@example.com">info@example.com</a></li>
-          <li>Адрес: г. Москва, учебный проект</li>
+          <li>Телефон: +7 (988) 333-18-88</li>
+          <li>E-mail: <a href="mailto:info@technoshop.ru">info@technoshop.ru</a></li>
+          <li>Адрес: г. Москва, Вернадского 78</li>
         </ul>
       </section>
       <section className="section" id="feedback">
